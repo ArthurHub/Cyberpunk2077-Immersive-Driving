@@ -1,0 +1,54 @@
+name: Build Windows plugin
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Configure (Visual Studio 2022 x64)
+        run: cmake --preset default-vs2022
+
+      - name: Build Release
+        run: cmake --build build --config Release
+
+      - name: Run core tests
+        run: ctest --test-dir build -C Release --output-on-failure --no-tests=error
+
+      - name: Stage installable mod
+        shell: pwsh
+        run: |
+          cmake --install build --config Release --prefix "$PWD/stage"
+          if ($LASTEXITCODE -ne 0) { throw "CMake install failed" }
+          $plugin = "stage/red4ext/plugins/ImmersiveDriving"
+          Copy-Item LICENSE "$plugin/LICENSE.txt"
+          "Source: ${{ github.server_url }}/${{ github.repository }}/tree/${{ github.sha }}" | Set-Content "$plugin/SOURCE.txt"
+          if (-not (Test-Path "$plugin/ImmersiveDriving.dll")) { throw "Plugin DLL missing" }
+          if (-not (Test-Path "stage/r6/input/ImmersiveDriving.xml")) { throw "Input mappings missing" }
+          if (-not (Get-ChildItem "$plugin/scripts" -Recurse -Filter "*.reds" -File)) { throw "Redscript files missing" }
+
+      - name: Upload installable mod
+        uses: actions/upload-artifact@v4
+        with:
+          name: ImmersiveDriving-windows-x64-${{ github.sha }}
+          path: stage/
+          if-no-files-found: error
+          retention-days: 30
