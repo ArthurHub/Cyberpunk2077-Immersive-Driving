@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-#include <RED4ext/Relocation.hpp>
+#include <Windows.h>
 #include <RED4ext/Scripting/Natives/vehicleBaseObject.hpp>
 
 #include "DrivingRuntime.h"
@@ -36,7 +36,17 @@ namespace immersive_driving::vehicle_hook
             return false;
         }
 
-        hookTarget = reinterpret_cast<void*>(RED4ext::UniversalRelocBase::Resolve(UPDATE_VEHICLE_CAMERA_INPUT_HASH));
+        // The SDK's UniversalRelocBase terminates the process on a missing hash.
+        // Query the loader directly so an outdated/missing vehicle address disables only this plugin.
+        using ResolveAddressFn = std::uintptr_t (*)(std::uint32_t);
+        const auto module = GetModuleHandleW(L"RED4ext.dll");
+        const auto resolve = module ? reinterpret_cast<ResolveAddressFn>(GetProcAddress(module, "RED4ext_ResolveAddress")) : nullptr;
+        hookTarget = resolve ? reinterpret_cast<void*>(resolve(UPDATE_VEHICLE_CAMERA_INPUT_HASH)) : nullptr;
+        if (!hookTarget) {
+            logger::error("Vehicle input hook address %u unavailable; plugin will not load", UPDATE_VEHICLE_CAMERA_INPUT_HASH);
+            return false;
+        }
+        logger::info("Resolved vehicle input hook at %p (experimental patch 2.51)", hookTarget);
         if (!sdk->hooking->Attach(handle, hookTarget, reinterpret_cast<void*>(&updateVehicleCameraInputDetour), reinterpret_cast<void**>(&originalUpdate))) {
             logger::error("Could not hook vehicle::BaseObject::UpdateVehicleCameraInput");
             hookTarget = nullptr;
