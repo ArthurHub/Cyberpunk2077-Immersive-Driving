@@ -41,11 +41,11 @@ What it provides:
 
 ## Install
 
-> **Fork 1.6.1: experimental 2.51 migration.** Compiled against a pinned community SDK with 2.51 address and ABI fixes. The original 2.5 vehicle offsets are provisional; this fork has not been tested in-game. Back up your save before testing.
+> **1.6.1: experimental patch 2.51 support.** Built against a pinned community SDK with 2.51 address and ABI fixes. Initial keyboard driving testing on Linux/Proton was successful; the original 2.5 vehicle offsets are still provisional pending a full executable audit. Back up your save before testing.
 
 ### Requirements
 
-- Cyberpunk 2077 patch 2.51 (experimental fork; use upstream v1.6 for 2.5)
+- Cyberpunk 2077 patch 2.51 (experimental; use v1.6 for patch 2.5 and v1.4 for patch 2.31)
 - [RED4ext](https://www.nexusmods.com/cyberpunk2077/mods/2380) 1.32.0 or newer
 - [redscript](https://www.nexusmods.com/cyberpunk2077/mods/1511) 0.5.32
 - [Input Loader](https://www.nexusmods.com/cyberpunk2077/mods/4575) 0.2.4 or newer, for the mod's key bindings
@@ -55,7 +55,7 @@ Without Mod Settings the mod still works with the default settings and keys.
 
 ### Tested with
 
-Tested on the Welcome to Night City (WTNC) Wabbajack mod list, version 2026.1.3 with its frameworks updated for patch 2.5, installed with Mod Organizer 2:
+Upstream v1.6 (patch 2.5) was tested on the Welcome to Night City (WTNC) Wabbajack mod list, version 2026.1.3 with its frameworks updated for patch 2.5, installed with Mod Organizer 2:
 
 | Component | Version |
 | --- | --- |
@@ -110,7 +110,7 @@ Every tick the game zeroes the vehicle's driving inputs and recomputes them from
 - **The speed limiter** runs the same controller as a ceiling on the driver's throttle. It anticipates the limit from the measured acceleration, only learns the throttle that holds the limit while it holds the car back, and after kickdown or a lower limit brings the car down along a ramp so it does not undershoot.
 - **Game state** comes from redscript. It tracks the driver seat through the player state machine, checks the quest driving restrictions, AutoDrive, quickhacks and remote control, forwards the mod's keys, and shows the messages.
 
-The driving input offsets are specific to the game patch and were confirmed by upstream for 2.5. This experimental fork targets 2.51 and provisionally retains those offsets; the SDK confirms the two pedal member offsets, but the remaining fields and hook call order still need in-game/executable verification.
+The driving input offsets are specific to the game patch and were confirmed by upstream for 2.5. Version 1.6.1 targets 2.51 experimentally and provisionally retains those offsets; the SDK confirms the two pedal member offsets, but the remaining fields and hook call order still need executable verification. Initial keyboard driving on 2.51 under Proton worked.
 
 ## Development
 
