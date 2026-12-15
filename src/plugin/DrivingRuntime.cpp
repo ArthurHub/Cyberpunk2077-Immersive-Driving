@@ -6,6 +6,7 @@
 #include <cstring>
 
 #include <Version.h>
+#include <RED4ext/Scripting/Natives/vehicleBaseObject.hpp>
 
 #include "Log.h"
 #include "VehicleFunctions.h"
@@ -25,6 +26,16 @@ namespace immersive_driving
         constexpr std::ptrdiff_t FORWARD_AXIS_OFFSET = 0x270; // Accelerate minus Decelerate
         constexpr std::ptrdiff_t STEER_OFFSET = 0x278; // TurnX, -1..1 (positive = right)
         constexpr std::ptrdiff_t LEAN_OFFSET = 0x27C; // LeanFB, -1..1 (positive = forward)
+
+        // The 2.51 SDK still describes the same two known pedal members. Other input
+        // offsets are carried forward from 2.5 provisionally until verified in the 2.51 executable.
+        RED4EXT_ASSERT_OFFSET(RED4ext::vehicle::BaseObject, acceleration, ACCELERATE_OFFSET);
+        RED4EXT_ASSERT_OFFSET(RED4ext::vehicle::BaseObject, deceleration, DECELERATE_OFFSET);
+
+        bool validInput(float value, float minimum, float maximum) noexcept
+        {
+            return std::isfinite(value) && value >= minimum - 0.01f && value <= maximum + 0.01f;
+        }
 
         constexpr auto TICK_LOG_INTERVAL = std::chrono::seconds(1);
 
@@ -74,6 +85,20 @@ namespace immersive_driving
 
         std::lock_guard lock(_mutex);
         if (!isSameLiveObject(_playerVehicle, vehicle)) {
+            return;
+        }
+
+        // Fail closed on obviously invalid raw input rather than writing to possibly changed fields.
+        // This is a sanity check, not proof of the 2.51 layout.
+        const float forward = readFloat(vehicle, FORWARD_AXIS_OFFSET);
+        if (!validInput(game.accelerate, 0.0f, 1.0f) || !validInput(game.decelerate, 0.0f, 1.0f) ||
+            !validInput(handbrake, 0.0f, 1.0f) || !validInput(game.steer, -1.0f, 1.0f) ||
+            !validInput(game.lean, -1.0f, 1.0f) || !validInput(forward, -1.0f, 1.0f)) {
+            static bool warned = false;
+            if (!warned) {
+                logger::warn("Unexpected raw vehicle inputs; skipping writes (possible 2.51 layout mismatch)");
+                warned = true;
+            }
             return;
         }
 
