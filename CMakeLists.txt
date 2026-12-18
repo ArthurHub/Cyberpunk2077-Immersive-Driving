@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.25)
 
 project(
   ImmersiveDriving
-  VERSION 1.6.0
+  VERSION 1.7.0
   DESCRIPTION "Configurable immersive driving for Cyberpunk 2077: throttle and steering control, slow turn, cruise control, speed limiter"
   LANGUAGES CXX
 )
@@ -53,11 +53,11 @@ if(IMMERSIVE_DRIVING_BUILD_PLUGIN)
   endif()
 
   include(FetchContent)
-  # RED4ext.SDK master from 2026-10-24 (supports patch 2.5). Set FETCHCONTENT_SOURCE_DIR_RED4EXT_SDK to use a local checkout.
+  # RED4ext.SDK master from 2026-12-17 (supports patch 2.51). Set FETCHCONTENT_SOURCE_DIR_RED4EXT_SDK to use a local checkout.
   FetchContent_Declare(
     RED4ext_SDK
-    URL https://github.com/wopss/RED4ext.SDK/archive/5246e659d783e5834cc08a90e56c8932c9ed3449.zip
-    URL_HASH SHA256=ce3c7aa586186ca04bb568db062ef4701210a58d7b59774d35b450b01223ccee
+    URL https://github.com/wopss/RED4ext.SDK/archive/a8387fdd343564c0d5bf6fe6e0b9d9dc666ba551.zip
+    URL_HASH SHA256=1c5c82f4a5279010754031f03b88214f3f1aca367def5c97ff2dce5fb384552c
     DOWNLOAD_EXTRACT_TIMESTAMP ON
   )
   FetchContent_MakeAvailable(RED4ext_SDK)

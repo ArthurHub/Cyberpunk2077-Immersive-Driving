@@ -15,10 +15,10 @@ namespace immersive_driving
 {
     namespace
     {
-        // Driving input fields of vehicle::BaseObject in patch 2.5 (Cyberpunk2077.exe 3.0.88.46235), unchanged since
-        // 2.31. The per-tick input update at RVA 0x1BC03C zeroes them and writes each one from its input action, then
-        // the update at RVA 0x1BBEA8 calls UpdateVehicleCameraInput (the hooked function) and hands the vehicle over to
-        // consume them.
+        // Driving input fields of vehicle::BaseObject in patch 2.51 (Cyberpunk2077.exe 3.0.88.65183), unchanged since
+        // 2.31. The driving input function at RVA 0x26232F0 zeroes them and writes each one from its input action, then
+        // the per-tick update at RVA 0x26210A0 calls UpdateVehicleCameraInput (the hooked function) and hands the vehicle
+        // over to consume them.
         constexpr std::ptrdiff_t ACCELERATE_OFFSET = 0x264; // Accelerate, 0..1
         constexpr std::ptrdiff_t DECELERATE_OFFSET = 0x268; // Decelerate, 0..1
         constexpr std::ptrdiff_t HANDBRAKE_OFFSET = 0x26C; // Handbrake, 0..1

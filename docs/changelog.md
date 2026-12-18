@@ -1,3 +1,7 @@
+## v1.7
+
+- Game: Updated for Cyberpunk 2077 patch 2.51. This version only runs on patch 2.51 and needs the 2.51 versions of RED4ext (1.32), Input Loader (0.2.7) and Mod Settings (0.2.39). Driving, cruise control, the speed limiter and all settings work as in v1.6, and saved settings carry over. Stay on v1.6 for patch 2.5.
+
 ## v1.6
 
 - Drive Modes: New *Cycle* setting for the Sport and Gentle Mode keys, so one key covers both modes. On the Sport key, each press steps to Sport, then Gentle, then back to Default (the Gentle key starts with Gentle).

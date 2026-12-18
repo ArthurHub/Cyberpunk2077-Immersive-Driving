@@ -19,6 +19,7 @@ namespace immersive_driving::natives
     {
         using Frame = RED4ext::CStackFrame;
         using Context = RED4ext::IScriptable;
+        using ReturnType = const RED4ext::rtti::IType*;
 
         std::string_view nameOf(const RED4ext::CName& name)
         {
@@ -26,7 +27,7 @@ namespace immersive_driving::natives
             return text ? std::string_view(text) : std::string_view();
         }
 
-        void getVersion(Context*, Frame* frame, RED4ext::CString* out, int64_t)
+        void getVersion(Context*, Frame* frame, RED4ext::CString* out, ReturnType)
         {
             frame->code++;
             if (out) {
@@ -34,7 +35,7 @@ namespace immersive_driving::natives
             }
         }
 
-        void isReady(Context*, Frame* frame, bool* out, int64_t)
+        void isReady(Context*, Frame* frame, bool* out, ReturnType)
         {
             frame->code++;
             const bool ready = DrivingRuntime::get().isReady();
@@ -43,7 +44,7 @@ namespace immersive_driving::natives
             }
         }
 
-        void getStatus(Context*, Frame* frame, RED4ext::CString* out, int64_t)
+        void getStatus(Context*, Frame* frame, RED4ext::CString* out, ReturnType)
         {
             frame->code++;
             const auto status = DrivingRuntime::get().getStatus();
@@ -52,7 +53,7 @@ namespace immersive_driving::natives
             }
         }
 
-        void setBool(Context*, Frame* frame, bool* out, int64_t)
+        void setBool(Context*, Frame* frame, bool* out, ReturnType)
         {
             RED4ext::CName name;
             bool value = false;
@@ -69,7 +70,7 @@ namespace immersive_driving::natives
             }
         }
 
-        void setFloat(Context*, Frame* frame, bool* out, int64_t)
+        void setFloat(Context*, Frame* frame, bool* out, ReturnType)
         {
             RED4ext::CName name;
             float value = 0.0f;
@@ -86,7 +87,7 @@ namespace immersive_driving::natives
             }
         }
 
-        void setInt(Context*, Frame* frame, bool* out, int64_t)
+        void setInt(Context*, Frame* frame, bool* out, ReturnType)
         {
             RED4ext::CName name;
             int32_t value = 0;
@@ -103,7 +104,7 @@ namespace immersive_driving::natives
             }
         }
 
-        void setPlayerVehicle(Context*, Frame* frame, void*, int64_t)
+        void setPlayerVehicle(Context*, Frame* frame, void*, ReturnType)
         {
             RED4ext::Handle<RED4ext::ISerializable> vehicle;
             int32_t kind = 0;
@@ -114,13 +115,13 @@ namespace immersive_driving::natives
             DrivingRuntime::get().setPlayerVehicle(vehicle, static_cast<VehicleKind>(std::clamp(kind, 0, static_cast<int32_t>(VehicleKind::Unsupported))));
         }
 
-        void clearPlayerVehicle(Context*, Frame* frame, void*, int64_t)
+        void clearPlayerVehicle(Context*, Frame* frame, void*, ReturnType)
         {
             frame->code++;
             DrivingRuntime::get().clearPlayerVehicle();
         }
 
-        void setDrivingAllowed(Context*, Frame* frame, void*, int64_t)
+        void setDrivingAllowed(Context*, Frame* frame, void*, ReturnType)
         {
             bool allowed = false;
             RED4ext::GetParameter(frame, &allowed);
@@ -128,7 +129,7 @@ namespace immersive_driving::natives
             DrivingRuntime::get().setDrivingAllowed(allowed);
         }
 
-        void setUsingKeyboard(Context*, Frame* frame, void*, int64_t)
+        void setUsingKeyboard(Context*, Frame* frame, void*, ReturnType)
         {
             bool usingKeyboard = true;
             RED4ext::GetParameter(frame, &usingKeyboard);
@@ -136,7 +137,7 @@ namespace immersive_driving::natives
             DrivingRuntime::get().setUsingKeyboard(usingKeyboard);
         }
 
-        void logMessage(Context*, Frame* frame, void*, int64_t)
+        void logMessage(Context*, Frame* frame, void*, ReturnType)
         {
             RED4ext::CString message;
             RED4ext::GetParameter(frame, &message);
@@ -144,7 +145,7 @@ namespace immersive_driving::natives
             logger::info("%s", message.c_str());
         }
 
-        void setGentle(Context*, Frame* frame, void*, int64_t)
+        void setGentle(Context*, Frame* frame, void*, ReturnType)
         {
             bool active = false;
             bool keyHeld = false;
@@ -154,7 +155,7 @@ namespace immersive_driving::natives
             DrivingRuntime::get().setGentle(active, keyHeld);
         }
 
-        void setSport(Context*, Frame* frame, void*, int64_t)
+        void setSport(Context*, Frame* frame, void*, ReturnType)
         {
             bool active = false;
             bool keyHeld = false;
@@ -164,7 +165,7 @@ namespace immersive_driving::natives
             DrivingRuntime::get().setSport(active, keyHeld);
         }
 
-        void engageCruise(Context*, Frame* frame, int32_t* out, int64_t)
+        void engageCruise(Context*, Frame* frame, int32_t* out, ReturnType)
         {
             float targetSpeed = 0.0f;
             RED4ext::GetParameter(frame, &targetSpeed);
@@ -176,7 +177,7 @@ namespace immersive_driving::natives
             }
         }
 
-        void setCruiseTarget(Context*, Frame* frame, bool* out, int64_t)
+        void setCruiseTarget(Context*, Frame* frame, bool* out, ReturnType)
         {
             float targetSpeed = 0.0f;
             RED4ext::GetParameter(frame, &targetSpeed);
@@ -188,7 +189,7 @@ namespace immersive_driving::natives
             }
         }
 
-        void cancelCruise(Context*, Frame* frame, bool* out, int64_t)
+        void cancelCruise(Context*, Frame* frame, bool* out, ReturnType)
         {
             frame->code++;
             const bool wasActive = DrivingRuntime::get().cancelCruise();
@@ -197,7 +198,7 @@ namespace immersive_driving::natives
             }
         }
 
-        void isCruiseActive(Context*, Frame* frame, bool* out, int64_t)
+        void isCruiseActive(Context*, Frame* frame, bool* out, ReturnType)
         {
             frame->code++;
             const bool active = DrivingRuntime::get().isCruiseActive();
@@ -206,7 +207,7 @@ namespace immersive_driving::natives
             }
         }
 
-        void getCruiseTarget(Context*, Frame* frame, float* out, int64_t)
+        void getCruiseTarget(Context*, Frame* frame, float* out, ReturnType)
         {
             frame->code++;
             const float target = DrivingRuntime::get().getCruiseTarget();
@@ -215,7 +216,7 @@ namespace immersive_driving::natives
             }
         }
 
-        void getLastCruiseTarget(Context*, Frame* frame, float* out, int64_t)
+        void getLastCruiseTarget(Context*, Frame* frame, float* out, ReturnType)
         {
             frame->code++;
             const float target = DrivingRuntime::get().getLastCruiseTarget();
@@ -224,7 +225,7 @@ namespace immersive_driving::natives
             }
         }
 
-        void engageLimiter(Context*, Frame* frame, int32_t* out, int64_t)
+        void engageLimiter(Context*, Frame* frame, int32_t* out, ReturnType)
         {
             float limit = 0.0f;
             RED4ext::GetParameter(frame, &limit);
@@ -236,7 +237,7 @@ namespace immersive_driving::natives
             }
         }
 
-        void setLimiterTarget(Context*, Frame* frame, bool* out, int64_t)
+        void setLimiterTarget(Context*, Frame* frame, bool* out, ReturnType)
         {
             float limit = 0.0f;
             RED4ext::GetParameter(frame, &limit);
@@ -248,7 +249,7 @@ namespace immersive_driving::natives
             }
         }
 
-        void cancelLimiter(Context*, Frame* frame, bool* out, int64_t)
+        void cancelLimiter(Context*, Frame* frame, bool* out, ReturnType)
         {
             frame->code++;
             const bool wasActive = DrivingRuntime::get().cancelLimiter();
@@ -257,7 +258,7 @@ namespace immersive_driving::natives
             }
         }
 
-        void isLimiterActive(Context*, Frame* frame, bool* out, int64_t)
+        void isLimiterActive(Context*, Frame* frame, bool* out, ReturnType)
         {
             frame->code++;
             const bool active = DrivingRuntime::get().isLimiterActive();
@@ -266,7 +267,7 @@ namespace immersive_driving::natives
             }
         }
 
-        void getLimiterTarget(Context*, Frame* frame, float* out, int64_t)
+        void getLimiterTarget(Context*, Frame* frame, float* out, ReturnType)
         {
             frame->code++;
             const float target = DrivingRuntime::get().getLimiterTarget();
@@ -275,7 +276,7 @@ namespace immersive_driving::natives
             }
         }
 
-        void getLastLimiterTarget(Context*, Frame* frame, float* out, int64_t)
+        void getLastLimiterTarget(Context*, Frame* frame, float* out, ReturnType)
         {
             frame->code++;
             const float target = DrivingRuntime::get().getLastLimiterTarget();
@@ -284,7 +285,7 @@ namespace immersive_driving::natives
             }
         }
 
-        void getSpeed(Context*, Frame* frame, float* out, int64_t)
+        void getSpeed(Context*, Frame* frame, float* out, ReturnType)
         {
             frame->code++;
             const float speed = DrivingRuntime::get().getSpeed();
@@ -293,7 +294,7 @@ namespace immersive_driving::natives
             }
         }
 
-        void popCruiseEvent(Context*, Frame* frame, int32_t* out, int64_t)
+        void popCruiseEvent(Context*, Frame* frame, int32_t* out, ReturnType)
         {
             frame->code++;
             const auto event = DrivingRuntime::get().popCruiseEvent();
@@ -305,7 +306,7 @@ namespace immersive_driving::natives
         using Param = std::pair<const char*, const char*>;
 
         template <typename T>
-        void registerGlobal(RED4ext::CRTTISystem* rtti, const char* name, void (*function)(Context*, Frame*, T, int64_t), const char* returnType,
+        void registerGlobal(RED4ext::CRTTISystem* rtti, const char* name, void (*function)(Context*, Frame*, T, ReturnType), const char* returnType,
             const std::initializer_list<Param> params)
         {
             auto* global = RED4ext::CGlobalFunction::Create(name, name, function);
